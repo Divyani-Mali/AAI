@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Plan - AI Copilot</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-content">
+            <div class="nav-brand">AI Copilot</div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-item">Home</a>
+                <a href="resume.html" class="nav-item">Resume</a>
+                <a href="dsa.html" class="nav-item">DSA Practice</a>
+                <a href="hr.html" class="nav-item">HR Interview</a>
+                <a href="study.html" class="nav-item active">Study Plan</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container section-padding" style="margin-top: 2rem;">
+        <header style="text-align: center; margin-bottom: 3rem;">
+            <h1>Adaptive Study Plan</h1>
+            <p>Your personalized roadmap to placement success.</p>
+        </header>
+
+        <div class="card" style="max-width: 800px; margin: 0 auto; text-align: center;">
+            <div style="margin-bottom: 2rem;">
+                <p>Based on your resume analysis and quiz performance, we can generate a 1-week crash course.</p>
+                <button class="btn btn-primary" id="generate-btn">Generate New Plan</button>
+            </div>
+
+            <div id="plan-container" class="animate-fade-in" style="display: none; text-align: left; background: #f8fafc; padding: 2rem; border-radius: var(--radius-lg);">
+                <!-- Plan content -->
+            </div>
+        </div>
+    </div>
+
+    <div id="chatbot-container"></div>
+    <script src="js/app.js"></script>
+    <script>
+        const btn = document.getElementById('generate-btn');
+        const container = document.getElementById('plan-container');
+
+        btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            btn.textContent = "Generating...";
+            
+            try {
+                const response = await fetch('http://localhost:8000/api/plan/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ thread_id: getSessionId() })
+                });
+                const data = await response.json();
+                
+                container.style.display = 'block';
+                // Convert newlines to HTML for simple rendering
+                container.innerHTML = data.plan ? data.plan.replace(/\n/g, '<br>') : "No plan generated.";
+                
+            } catch (e) {
+                alert("Error generating plan.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Generate New Plan";
+            }
+        });
+    </script>
+</body>
+</html>

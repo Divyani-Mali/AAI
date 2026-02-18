@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Practice - AI Copilot</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-content">
+            <div class="nav-brand">AI Copilot</div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-item">Home</a>
+                <a href="resume.html" class="nav-item">Resume</a>
+                <a href="dsa.html" class="nav-item active">DSA Practice</a>
+                <a href="hr.html" class="nav-item">HR Interview</a>
+                <a href="study.html" class="nav-item">Study Plan</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container section-padding" style="margin-top: 2rem;">
+        <header style="text-align: center; margin-bottom: 3rem;">
+            <h1>DSA Mastery</h1>
+            <p>Practice targeted data structures and algorithms questions.</p>
+        </header>
+
+        <div class="card" style="max-width: 800px; margin: 0 auto;">
+            <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+                <select id="topic-select" class="chat-input">
+                    <option value="Arrays">Arrays</option>
+                    <option value="Strings">Strings</option>
+                    <option value="LinkedList">Linked List</option>
+                    <option value="Trees">Trees</option>
+                    <option value="Graph">Graph</option>
+                    <option value="DP">Dynamic Programming</option>
+                </select>
+                <button class="btn btn-primary" id="get-question-btn">Get Question</button>
+            </div>
+
+            <div id="question-container" style="display: none;" class="animate-fade-in">
+                <h3>Problem Statement</h3>
+                <div id="question-text" style="background: #f8fafc; padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+                    Loading...
+                </div>
+                
+                <div style="text-align: right;">
+                    <button class="btn btn-primary" onclick="alert('Solution checking not implemented in this demo')">Submit Solution</button>
+                    <button class="btn btn-outline" onclick="document.getElementById('question-container').style.display='none'">Skip</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="chatbot-container"></div>
+    <script src="js/app.js"></script>
+    <script>
+        const getBtn = document.getElementById('get-question-btn');
+        const container = document.getElementById('question-container');
+        const text = document.getElementById('question-text');
+        const topicSelect = document.getElementById('topic-select');
+
+        getBtn.addEventListener('click', async () => {
+             getBtn.disabled = true;
+             container.style.display = 'block';
+             text.textContent = "Fetching question...";
+             
+             try {
+                 const response = await fetch('http://localhost:8000/api/dsa/question', {
+                     method: 'POST',
+                     headers: { 'Content-Type': 'application/json' },
+                     body: JSON.stringify({ 
+                         topic: topicSelect.value, 
+                         thread_id: getSessionId() 
+                     })
+                 });
+                 const data = await response.json();
+                 text.innerHTML = data.response.replace(/\n/g, '<br>'); // Simple formatting
+             } catch (e) {
+                 text.textContent = "Error fetching question.";
+             } finally {
+                 getBtn.disabled = false;
+             }
+        });
+    </script>
+</body>
+</html>
