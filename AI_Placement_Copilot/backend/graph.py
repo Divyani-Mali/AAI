@@ -20,21 +20,28 @@ def router_node(state: AgentState):
     last_message = messages[-1]
     content = last_message.get("content", "").lower()
     
-    # Simple keyword-based routing for robust demonstration
-    # In production, use an LLM classifier here
-    if "resume" in content or "analyze" in content:
-        return {"next_node": "resume_analysis"}
-    elif "dsa" in content or "algorithm" in content or "coding" in content:
-        return {"next_node": "dsa_preparation"}
-    elif "hr" in content or "interview" in content:
+    # Check for explicit intent first
+    explicit_intent = state.get("intent")
+    if explicit_intent == "hr_interview":
         return {"next_node": "communication_hr"}
-    elif "job" in content or "role" in content or "match" in content:
-        return {"next_node": "job_matching"}
-    elif "plan" in content or "study" in content:
+    if explicit_intent == "dsa":
+        return {"next_node": "dsa_preparation"}
+    if explicit_intent == "study_plan":
         return {"next_node": "adaptive_planning"}
-    else:
-        # Default fallback or allow conversation
-        return {"next_node": "communication_hr"}  # Treat generic chat as HR/Soft skills for now
+
+    # Fallback to logic-based routing
+    if "resume" in content and ("analyze" in content or "feedback" in content or "check" in content):
+        return {"next_node": "resume_analysis"}
+    if "dsa" in content or "algorithm" in content or "coding" in content or "question" in content:
+        return {"next_node": "dsa_preparation"}
+    if "interview" in content or "mock" in content or "hr" in content:
+        return {"next_node": "communication_hr"}
+    if "plan" in content or "study" in content or "roadmap" in content:
+        return {"next_node": "adaptive_planning"}
+    if "job" in content or "role" in content:
+        return {"next_node": "job_matching"}
+        
+    return {"next_node": "communication_hr"}
 
 def should_continue(state: AgentState):
     """

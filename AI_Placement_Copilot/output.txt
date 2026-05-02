@@ -1,0 +1,68 @@
+PYTHON: {
+  "passed": true,
+  "results": [
+    {
+      "test_case": 1,
+      "passed": true,
+      "output": "[0, 1]",
+      "time": 0.133
+    },
+    {
+      "test_case": 2,
+      "passed": true,
+      "output": "[1, 2]",
+      "time": 0.107
+    }
+  ]
+}
+JS: {
+  "passed": true,
+  "results": [
+    {
+      "test_case": 1,
+      "passed": true,
+      "output": "[0,1]",
+      "time": 0.119
+    },
+    {
+      "test_case": 2,
+      "passed": true,
+      "output": "[1,2]",
+      "time": 0.099
+    }
+  ]
+}
+JAVA: {
+  "passed": true,
+  "results": [
+    {
+      "test_case": 1,
+      "passed": true,
+      "output": "[0, 1]",
+      "time": 0.148
+    },
+    {
+      "test_case": 2,
+      "passed": true,
+      "output": "[1, 2]",
+      "time": 0.165
+    }
+  ]
+}
+CPP: {
+  "passed": false,
+  "results": [
+    {
+      "test_case": 1,
+      "passed": false,
+      "error": "Compilation Error:\\n",
+      "time": 0.0
+    },
+    {
+      "test_case": 2,
+      "passed": false,
+      "error": "Compilation Error:\\n",
+      "time": 0.0
+    }
+  ]
+}

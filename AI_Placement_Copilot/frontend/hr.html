@@ -2,129 +2,52 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HR Interview - AI Copilot</title>
+    <title>HR Mock Interview - AI Placement Copilot</title>
     <link rel="stylesheet" href="css/style.css">
-    <style>
-        .interview-box {
-            height: 500px;
-            display: flex;
-            flex-direction: column;
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            background: white;
-        }
-        .interview-history {
-            flex: 1;
-            padding: 2rem;
-            overflow-y: auto;
-            background: #f8fafc;
-        }
-        .interview-controls {
-            padding: 1.5rem;
-            background: white;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            gap: 1rem;
-        }
-        .interviewer-msg {
-            background: #e0e7ff;
-            padding: 1rem;
-            border-radius: 1rem 1rem 1rem 0;
-            margin-bottom: 1rem;
-            max-width: 80%;
-        }
-        .candidate-msg {
-            background: var(--primary-color);
-            color: white;
-            padding: 1rem;
-            border-radius: 1rem 1rem 0 1rem;
-            margin-bottom: 1rem;
-            max-width: 80%;
-            margin-left: auto;
-        }
-    </style>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container nav-content">
-            <div class="nav-brand">AI Copilot</div>
-            <div class="nav-links">
-                <a href="index.html" class="nav-item">Home</a>
-                <a href="resume.html" class="nav-item">Resume</a>
-                <a href="dsa.html" class="nav-item">DSA Practice</a>
-                <a href="hr.html" class="nav-item active">HR Interview</a>
-                <a href="study.html" class="nav-item">Study Plan</a>
-            </div>
+    <nav>
+        <div class="logo">AI Placement Copilot</div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">Home</a>
+            <a href="resume.html" class="nav-item">Resume Analysis</a>
+            <a href="dsa.html" class="nav-item">DSA Practice</a>
+            <a href="hr.html" class="nav-item active">HR Interview</a>
+            <a href="study.html" class="nav-item">Study Plan</a>
         </div>
     </nav>
 
-    <div class="container section-padding" style="margin-top: 2rem;">
-        <header style="text-align: center; margin-bottom: 3rem;">
-            <h1>HR Mock Interview</h1>
-            <p>Simulate a real behavioral interview. Speak naturally and get feedback.</p>
-        </header>
+    <div class="container">
+        <div class="glass-card">
+            <h2>Behavioral Mock Interview</h2>
+            <p style="color: var(--text-muted);">Simulate an HR round. The AI will ask questions and evaluate your responses.</p>
+        </div>
 
-        <div class="card" style="max-width: 800px; margin: 0 auto; padding: 0; overflow: hidden;">
-            <div class="interview-box">
-                <div class="interview-history" id="interview-history">
-                    <div class="interviewer-msg">
-                        Hello! I'm your AI interviewer today. Let's start with a classic question: Tell me about yourself.
-                    </div>
-                </div>
-                <div class="interview-controls">
-                    <input type="text" class="chat-input" id="interview-input" placeholder="Type your answer...">
-                    <button class="btn btn-primary" id="interview-send">Send</button>
-                    <!-- Future: Mic button for speech to text -->
-                </div>
+        <div class="glass-card" style="height: 400px; display: flex; flex-direction: column;">
+            <div id="interview-log" style="flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 1rem;">
+                <div class="message bot-message">Hello! I'm your HR interviewer today. Ready to start?</div>
+            </div>
+            <div style="padding: 1rem; border-top: 1px solid var(--border-color); display: flex; gap: 1rem;">
+                <input type="text" id="hr-input" class="glass-card" style="margin:0; flex: 1; padding: 0.75rem; background: rgba(0,0,0,0.2); color:white;" placeholder="Your answer...">
+                <button id="hr-send" class="btn btn-primary">Send Response</button>
             </div>
         </div>
     </div>
 
-    <div id="chatbot-container"></div>
+    <!-- Chatbot Widget -->
+    <div id="chatbot-widget">
+        <div id="chat-window">
+            <div style="padding: 1rem; background: var(--primary-color); font-weight: bold;">AI Mentor</div>
+            <div id="chat-messages"></div>
+            <div id="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Ask anything...">
+                <button id="chat-send" class="btn btn-primary" style="padding: 0.5rem 1rem;">Send</button>
+            </div>
+        </div>
+        <div id="chat-toggle">💬</div>
+    </div>
+
     <script src="js/app.js"></script>
-    <script>
-        const history = document.getElementById('interview-history');
-        const input = document.getElementById('interview-input');
-        const send = document.getElementById('interview-send');
-
-        function appendMsg(text, type) {
-            const div = document.createElement('div');
-            div.className = type === 'user' ? 'candidate-msg' : 'interviewer-msg';
-            div.textContent = text;
-            history.appendChild(div);
-            history.scrollTop = history.scrollHeight;
-        }
-
-        async function sendAnswer() {
-            const text = input.value.trim();
-            if (!text) return;
-            
-            appendMsg(text, 'user');
-            input.value = '';
-
-            // Using the same chat endpoint but we could add a context prefix or dedicated endpoint
-            // For now, reuse chat endpoint but arguably we should have a flag for "Interview Mode"
-            try {
-                const response = await fetch('http://localhost:8000/api/chat', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ 
-                        message: "In the context of an HR interview: " + text, 
-                        thread_id: getSessionId() 
-                    })
-                });
-                const data = await response.json();
-                appendMsg(data.response, 'bot');
-            } catch (e) {
-                appendMsg("Connection error.", 'bot');
-            }
-        }
-
-        send.addEventListener('click', sendAnswer);
-        input.addEventListener('keypress', (e) => {
-             if (e.key === 'Enter') sendAnswer();
-        });
-    </script>
+    <script src="js/hr.js"></script>
 </body>
 </html>

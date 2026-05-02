@@ -2,87 +2,177 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DSA Practice - AI Copilot</title>
+    <title>DSA Practice - AI Placement Copilot</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container nav-content">
-            <div class="nav-brand">AI Copilot</div>
-            <div class="nav-links">
-                <a href="index.html" class="nav-item">Home</a>
-                <a href="resume.html" class="nav-item">Resume</a>
-                <a href="dsa.html" class="nav-item active">DSA Practice</a>
-                <a href="hr.html" class="nav-item">HR Interview</a>
-                <a href="study.html" class="nav-item">Study Plan</a>
-            </div>
+    <nav>
+        <div class="logo">AI Placement Copilot</div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">Home</a>
+            <a href="resume.html" class="nav-item">Resume Analysis</a>
+            <a href="dsa.html" class="nav-item active">DSA Practice</a>
+            <a href="hr.html" class="nav-item">HR Interview</a>
+            <a href="study.html" class="nav-item">Study Plan</a>
         </div>
     </nav>
 
-    <div class="container section-padding" style="margin-top: 2rem;">
-        <header style="text-align: center; margin-bottom: 3rem;">
-            <h1>DSA Mastery</h1>
-            <p>Practice targeted data structures and algorithms questions.</p>
-        </header>
+    <style>
+        .split-container {
+            display: flex;
+            height: calc(100vh - 100px);
+            gap: 1rem;
+            margin-top: 80px;
+            padding: 0 1rem;
+        }
+        .problem-pane {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+        }
+        .editor-pane {
+            flex: 1.5;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        #editor-container {
+            flex: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        .console-pane {
+            height: 200px;
+            background: #1e1e1e;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            font-family: 'Courier New', Courier, monospace;
+            overflow-y: auto;
+            font-size: 0.9rem;
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+        }
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .test-case-card {
+            background: rgba(255,255,255,0.05);
+            padding: 0.75rem;
+            border-radius: 0.4rem;
+            margin-top: 1rem;
+        }
+        .passed { color: #10b981; }
+        .failed { color: #ef4444; }
+    </style>
 
-        <div class="card" style="max-width: 800px; margin: 0 auto;">
-            <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
-                <select id="topic-select" class="chat-input">
-                    <option value="Arrays">Arrays</option>
-                    <option value="Strings">Strings</option>
-                    <option value="LinkedList">Linked List</option>
-                    <option value="Trees">Trees</option>
-                    <option value="Graph">Graph</option>
-                    <option value="DP">Dynamic Programming</option>
-                </select>
-                <button class="btn btn-primary" id="get-question-btn">Get Question</button>
+    <div class="lc-container">
+        
+        <!-- Left Pane: Problem List and Filters -->
+        <aside class="lc-sidebar glass-card">
+            <div class="sidebar-header">
+                <h3>Problems</h3>
+                <div class="filter-group">
+                    <select id="topic" class="glass-select" style="flex: 1;">
+                        <option value="All">All Topics</option>
+                        <option value="Arrays">Arrays</option>
+                        <option value="LinkedList">LinkedList</option>
+                        <option value="Stack">Stack</option>
+                        <option value="Strings">Strings</option>
+                    </select>
+                    <select id="difficulty" class="glass-select" style="width: 80px;">
+                        <option value="All" selected>All</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Med</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+                <button id="random-btn" class="btn btn-primary btn-block" style="margin-top: 0.5rem;">+ New Random</button>
             </div>
+            
+            <div id="problem-list" class="problem-list">
+                <!-- Solved problems go here -->
+                <div class="lc-placeholder-text">Loading problems...</div>
+            </div>
+        </aside>
 
-            <div id="question-container" style="display: none;" class="animate-fade-in">
-                <h3>Problem Statement</h3>
-                <div id="question-text" style="background: #f8fafc; padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
-                    Loading...
+        <!-- Center Pane: Problem Statement -->
+        <section class="lc-problem-pane glass-card" id="problem-statement-pane">
+            <div id="question-loading" class="lc-placeholder" style="display: none;">
+                <h3>Loading Problem...</h3>
+                <p>Generating a unique challenge for you.</p>
+            </div>
+            
+            <div id="question-details" style="display: none;">
+                <div class="prob-title-row">
+                    <h2 id="prob-title">Title</h2>
+                    <span id="prob-diff-badge" class="diff-badge medium">Medium</span>
                 </div>
                 
-                <div style="text-align: right;">
-                    <button class="btn btn-primary" onclick="alert('Solution checking not implemented in this demo')">Submit Solution</button>
-                    <button class="btn btn-outline" onclick="document.getElementById('question-container').style.display='none'">Skip</button>
+                <div id="prob-statement" class="markdown-content"></div>
+                
+                <h3>Examples</h3>
+                <div id="prob-examples"></div>
+
+                <h3>Constraints</h3>
+                <ul id="prob-constraints"></ul>
+
+                <div style="margin-top: 2rem;">
+                    <button id="get-hint" class="btn btn-outline-primary btn-block">💡 Get a Hint</button>
+                    <div id="hint-text" class="hint-box" style="display: none;"></div>
                 </div>
             </div>
-        </div>
+        </section>
+
+        <!-- Right Pane: Code Editor & Console -->
+        <section class="lc-editor-pane">
+            <!-- Top Half: Editor -->
+            <div class="lc-editor-section glass-card">
+                <div class="editor-toolbar">
+                    <select id="lang-select" class="glass-select">
+                        <option value="python">Python</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="cpp">C++</option>
+                        <option value="java">Java</option>
+                    </select>
+                    <div class="btn-group">
+                        <button id="review-btn" class="btn btn-secondary btn-sm">AI Review</button>
+                        <button id="run-btn" class="btn btn-outline-success btn-sm">Run Code</button>
+                        <button id="submit-btn" class="btn btn-success btn-sm">Submit</button>
+                    </div>
+                </div>
+                <div id="editor-container" class="monaco-wrapper"></div>
+            </div>
+
+            <!-- Bottom Half: Console -->
+            <div class="lc-console-section glass-card">
+                <div class="console-header">
+                    <span>Console Output</span>
+                    <span id="exec-status" class="status-badge"></span>
+                </div>
+                <div id="console-results" class="console-content">
+                    Run your code to see results...
+                </div>
+            </div>
+        </section>
+
     </div>
 
-    <div id="chatbot-container"></div>
+    <!-- Monaco Editor -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs/loader.min.js"></script>
     <script src="js/app.js"></script>
-    <script>
-        const getBtn = document.getElementById('get-question-btn');
-        const container = document.getElementById('question-container');
-        const text = document.getElementById('question-text');
-        const topicSelect = document.getElementById('topic-select');
-
-        getBtn.addEventListener('click', async () => {
-             getBtn.disabled = true;
-             container.style.display = 'block';
-             text.textContent = "Fetching question...";
-             
-             try {
-                 const response = await fetch('http://localhost:8000/api/dsa/question', {
-                     method: 'POST',
-                     headers: { 'Content-Type': 'application/json' },
-                     body: JSON.stringify({ 
-                         topic: topicSelect.value, 
-                         thread_id: getSessionId() 
-                     })
-                 });
-                 const data = await response.json();
-                 text.innerHTML = data.response.replace(/\n/g, '<br>'); // Simple formatting
-             } catch (e) {
-                 text.textContent = "Error fetching question.";
-             } finally {
-                 getBtn.disabled = false;
-             }
-        });
-    </script>
+    <script src="js/dsa.js"></script>
 </body>
 </html>

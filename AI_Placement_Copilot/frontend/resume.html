@@ -2,101 +2,69 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resume Analysis - AI Copilot</title>
+    <title>Resume Analysis - AI Placement Copilot</title>
     <link rel="stylesheet" href="css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        .upload-zone {
-            border: 2px dashed var(--border-color);
-            border-radius: var(--radius-lg);
-            padding: 3rem;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-            background: var(--surface-color);
-        }
-        .upload-zone:hover, .upload-zone.dragover {
-            border-color: var(--primary-color);
-            background: #eef2ff;
-        }
-        .results-container {
-            display: none;
-            margin-top: 2rem;
-        }
-        .skill-tag {
-            display: inline-block;
-            padding: 0.25rem 0.75rem;
-            border-radius: 2rem;
-            font-size: 0.875rem;
-            margin: 0.25rem;
-            background: #e0e7ff;
-            color: var(--primary-color);
-        }
-        .skill-tag.missing {
-            background: #fee2e2;
-            color: #ef4444;
-        }
-        .skill-tag.weak {
-            background: #ffedd5;
-            color: #f97316;
-        }
-    </style>
 </head>
 <body>
-
-    <nav class="navbar">
-        <div class="container nav-content">
-            <div class="nav-brand">AI Copilot</div>
-            <div class="nav-links">
-                <a href="index.html" class="nav-item">Home</a>
-                <a href="resume.html" class="nav-item active">Resume</a>
-                <a href="dsa.html" class="nav-item">DSA Practice</a>
-                <a href="hr.html" class="nav-item">HR Interview</a>
-                <a href="study.html" class="nav-item">Study Plan</a>
-            </div>
+    <nav>
+        <div class="logo">AI Placement Copilot</div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">Home</a>
+            <a href="resume.html" class="nav-item active">Resume Analysis</a>
+            <a href="dsa.html" class="nav-item">DSA Practice</a>
+            <a href="hr.html" class="nav-item">HR Interview</a>
+            <a href="study.html" class="nav-item">Study Plan</a>
         </div>
     </nav>
 
-    <div class="container section-padding" style="margin-top: 2rem;">
-        <header style="text-align: center; margin-bottom: 3rem;">
-            <h1>Resume Analysis</h1>
-            <p>Upload your resume to get instant AI feedback on your skills and projects.</p>
-        </header>
-
-        <div class="card" style="max-width: 800px; margin: 0 auto;">
-            <div class="upload-zone" id="drop-zone">
-                <div style="font-size: 3rem; margin-bottom: 1rem;">📄</div>
-                <h3>Drag & Drop or Click to Upload</h3>
-                <p>Supports PDF or TXT files</p>
-                <input type="file" id="file-input" hidden accept=".pdf,.txt">
-            </div>
+    <div class="container">
+        <div class="glass-card">
+            <h2>Resume Smart Analysis</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Upload your resume (PDF/TXT) for AI feedback and skill mapping.</p>
             
-            <div id="file-info" style="margin-top: 1rem; text-align: center; display: none;">
-                <p>Selected: <strong id="filename">resume.pdf</strong></p>
-                <button class="btn btn-primary" id="analyze-btn" style="margin-top: 0.5rem;">Analyze Now</button>
+            <div id="upload-zone">
+                <p>Drag & Drop or Click to Upload Resume</p>
+                <input type="file" id="resume-file" style="display: none;">
+            </div>
+
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; align-items: center;">
+                <input type="text" id="target-role" placeholder="Target Job Role (e.g. SDE)" class="glass-card" style="margin: 0; padding: 0.75rem; flex: 1;">
+                <button id="analyze-btn" class="btn btn-primary">Start Analysis</button>
             </div>
         </div>
 
-        <div class="results-container animate-fade-in" id="results">
-            <div class="card" style="margin-bottom: 2rem;">
-                <h2>Analysis Results</h2>
-                <div id="critique-text" style="margin-bottom: 1.5rem; color: var(--text-secondary);"></div>
-                
-                <h3 style="margin-top: 1.5rem;">Detected Skills</h3>
-                <div id="skills-list"></div>
-
-                <h3 style="margin-top: 1.5rem;">Missing Critical Skills</h3>
-                <div id="missing-skills-list"></div>
-
-                <h3 style="margin-top: 1.5rem;">Weak Areas</h3>
-                <div id="weak-skills-list"></div>
+        <div id="results" style="display: none;">
+            <div class="glass-card">
+                <h3>Comprehensive Critique</h3>
+                <div id="critique-text"></div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div class="glass-card">
+                    <h3>Detected Skills</h3>
+                    <div id="skills-list"></div>
+                </div>
+                <div class="glass-card">
+                    <h3>Missing/Weak Areas</h3>
+                    <div id="missing-list"></div>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- Chatbot Widget -->
-    <div id="chatbot-container"></div>
+    <div id="chatbot-widget">
+        <div id="chat-window">
+            <div style="padding: 1rem; background: var(--primary-color); font-weight: bold;">AI Mentor</div>
+            <div id="chat-messages"></div>
+            <div id="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Ask anything...">
+                <button id="chat-send" class="btn btn-primary" style="padding: 0.5rem 1rem;">Send</button>
+            </div>
+        </div>
+        <div id="chat-toggle">💬</div>
+    </div>
+
     <script src="js/app.js"></script>
     <script src="js/resume.js"></script>
 </body>

@@ -1,0 +1,4 @@
+John Doe
+Software Engineer
+Skills: Python, React, JavaScript, SQL.
+Experience: Developed a web application for project management. Still learning system design.

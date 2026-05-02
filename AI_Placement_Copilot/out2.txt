@@ -1,0 +1,17 @@
+{
+  "passed": false,
+  "results": [
+    {
+      "test_case": 1,
+      "passed": false,
+      "error": "Compilation Error:\\n",
+      "time": 0.0
+    },
+    {
+      "test_case": 2,
+      "passed": false,
+      "error": "Compilation Error:\\n",
+      "time": 0.0
+    }
+  ]
+}

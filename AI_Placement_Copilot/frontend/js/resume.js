@@ -1,113 +1,68 @@
-// Resume Page Logic
+document.addEventListener('DOMContentLoaded', () => {
+    const uploadZone = document.getElementById('upload-zone');
+    const fileInput = document.getElementById('resume-file');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const roleInput = document.getElementById('target-role');
+    const resultsDiv = document.getElementById('results');
 
-const dropZone = document.getElementById('drop-zone');
-const fileInput = document.getElementById('file-input');
-const fileInfo = document.getElementById('file-info');
-const filenameDisplay = document.getElementById('filename');
-const analyzeBtn = document.getElementById('analyze-btn');
-const resultsContainer = document.getElementById('results');
+    let selectedFile = null;
 
-// Drag and Drop
-dropZone.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    dropZone.classList.add('dragover');
-});
-
-dropZone.addEventListener('dragleave', () => {
-    dropZone.classList.remove('dragover');
-});
-
-dropZone.addEventListener('drop', (e) => {
-    e.preventDefault();
-    dropZone.classList.remove('dragover');
-    if (e.dataTransfer.files.length) {
-        handleFile(e.dataTransfer.files[0]);
-    }
-});
-
-dropZone.addEventListener('click', () => fileInput.click());
-
-fileInput.addEventListener('change', (e) => {
-    if (e.target.files.length) {
-        handleFile(e.target.files[0]);
-    }
-});
-
-let currentFile = null;
-
-function handleFile(file) {
-    currentFile = file;
-    filenameDisplay.textContent = file.name;
-    fileInfo.style.display = 'block';
-    dropZone.style.display = 'none';
-}
-
-analyzeBtn.addEventListener('click', async () => {
-    if (!currentFile) return;
-
-    analyzeBtn.textContent = 'Uploading...';
-    analyzeBtn.disabled = true;
-
-    try {
-        // 1. Upload File
-        const formData = new FormData();
-        formData.append('file', currentFile);
-        formData.append('thread_id', getSessionId()); // from app.js
-
-        const uploadResponse = await fetch('http://localhost:8000/api/resume/upload', {
-            method: 'POST',
-            body: formData
-        });
-
-        if (!uploadResponse.ok) throw new Error('Upload failed');
-
-        analyzeBtn.textContent = 'Analyzing...';
-
-        // 2. Trigger Analysis
-        const analyzeResponse = await fetch('http://localhost:8000/api/resume/analyze', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-                job_role: "Software Engineer", 
-                thread_id: getSessionId() 
-            })
-        });
-
-        const data = await analyzeResponse.json();
-        displayResults(data);
-
-    } catch (error) {
-        console.error(error);
-        alert('An error occurred during verification. Please try again.');
-    } finally {
-        analyzeBtn.textContent = 'Analyze Now';
-        analyzeBtn.disabled = false;
-    }
-});
-
-function displayResults(data) {
-    resultsContainer.style.display = 'block';
+    uploadZone.addEventListener('click', () => fileInput.click());
     
-    // Critique
-    document.getElementById('critique-text').textContent = data.critique || "Analysis complete.";
-
-    // Skills
-    renderTags('skills-list', data.resume_skills, '');
-    renderTags('missing-skills-list', data.missing_skills, 'missing');
-    renderTags('weak-skills-list', data.weak_skills, 'weak');
-}
-
-function renderTags(elementId, items, className) {
-    const container = document.getElementById(elementId);
-    container.innerHTML = '';
-    if (!items || items.length === 0) {
-        container.innerHTML = '<span style="color:var(--text-secondary)">None detected</span>';
-        return;
-    }
-    items.forEach(item => {
-        const span = document.createElement('span');
-        span.className = `skill-tag ${className}`;
-        span.textContent = item;
-        container.appendChild(span);
+    fileInput.addEventListener('change', (e) => {
+        selectedFile = e.target.files[0];
+        uploadZone.textContent = `Selected: ${selectedFile.name}`;
     });
-}
+
+    analyzeBtn.addEventListener('click', async () => {
+        if (!selectedFile) return alert('Please upload a resume first');
+        
+        analyzeBtn.textContent = 'Analysing...';
+        analyzeBtn.disabled = true;
+
+        try {
+            // 1. Upload
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            formData.append('thread_id', localStorage.getItem('thread_id'));
+
+            await fetch('/api/resume/upload', {
+                method: 'POST',
+                body: formData
+            });
+
+            // 2. Analyze
+            const response = await fetch('/api/resume/analyze', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    job_role: roleInput.value || 'Software Engineer',
+                    thread_id: localStorage.getItem('thread_id')
+                })
+            });
+            const data = await response.json();
+            
+            displayResults(data);
+        } catch (error) {
+            console.error(error);
+            alert('Analysis failed. Check console.');
+        } finally {
+            analyzeBtn.textContent = 'Start Analysis';
+            analyzeBtn.disabled = false;
+        }
+    });
+
+    function displayResults(data) {
+        resultsDiv.style.display = 'block';
+        document.getElementById('critique-text').innerHTML = data.critique.replace(/\n/g, '<br>');
+        
+        const skillsContainer = document.getElementById('skills-list');
+        skillsContainer.innerHTML = (data.resume_skills || []).map(s => `<span class="skill-badge">${s}</span>`).join('');
+        
+        const missingContainer = document.getElementById('missing-list');
+        const missing = [...(data.missing_skills || []), ...(data.weak_skills || [])];
+        missingContainer.innerHTML = missing.map(s => `<span class="skill-badge" style="background: rgba(239, 68, 68, 0.2); color: #fca5a5;">${s}</span>`).join('');
+        
+        resultsDiv.scrollIntoView({ behavior: 'smooth' });
+    }
+});

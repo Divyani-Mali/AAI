@@ -20,6 +20,8 @@ class AgentState(TypedDict):
     
     # Plans and Progress
     dsa_plan: Dict[str, Any]
+    dsa_current_question: Dict[str, Any] # Structured question data
+    dsa_history: List[Dict[str, Any]] # Solved problems tracking
     communication_plan: Dict[str, Any]
     progress_score: int
     interview_history: List[Dict[str, Any]]

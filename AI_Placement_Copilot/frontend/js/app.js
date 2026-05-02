@@ -1,96 +1,54 @@
-// Shared State and Utils
-const API_BASE = 'http://localhost:8000/api';
+const API_BASE = '/api';
+const THREAD_ID = localStorage.getItem('thread_id') || `user_${Math.random().toString(36).substr(2, 9)}`;
+localStorage.setItem('thread_id', THREAD_ID);
 
-// Generate or retrieve session ID
-function getSessionId() {
-    let id = localStorage.getItem('session_id');
-    if (!id) {
-        id = crypto.randomUUID();
-        localStorage.setItem('session_id', id);
-    }
-    return id;
-}
+document.addEventListener('DOMContentLoaded', () => {
+    initChat();
+});
 
-const sessionId = getSessionId();
-
-// Chatbot Widget Logic
-function initChatbot() {
-    const container = document.getElementById('chatbot-container');
-    if (!container) return;
-
-    container.innerHTML = `
-        <div class="chat-toggle" id="chat-toggle">💬</div>
-        <div class="chat-window" id="chat-window">
-            <div class="chat-header">
-                <span>AI Assistant</span>
-                <span style="font-size: 0.8rem; opacity: 0.8; cursor: pointer" id="chat-close">✕</span>
-            </div>
-            <div class="chat-body" id="chat-messages">
-                <div class="chat-message assistant">
-                    Hello! I'm here to help you with any questions about your placement journey.
-                </div>
-            </div>
-            <div class="chat-footer">
-                <input type="text" class="chat-input" id="chat-input" placeholder="Ask a question..." autocomplete="off">
-                <button class="btn btn-primary" id="chat-send">➤</button>
-            </div>
-        </div>
-    `;
-
+function initChat() {
     const toggle = document.getElementById('chat-toggle');
     const window = document.getElementById('chat-window');
-    const close = document.getElementById('chat-close');
     const input = document.getElementById('chat-input');
-    const send = document.getElementById('chat-send');
+    const sendBtn = document.getElementById('chat-send');
     const messages = document.getElementById('chat-messages');
 
-    // Toggle logic
+    if (!toggle) return;
+
     toggle.addEventListener('click', () => {
-        window.classList.toggle('open');
-        window.classList.contains('open') && input.focus();
+        window.style.display = window.style.display === 'flex' ? 'none' : 'flex';
     });
 
-    close.addEventListener('click', () => window.classList.remove('open'));
+    sendBtn.addEventListener('click', sendMessage);
+    input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
 
-    // Send logic
     async function sendMessage() {
         const text = input.value.trim();
         if (!text) return;
 
-        // User message
         appendMessage(text, 'user');
         input.value = '';
 
-        // API Call
         try {
             const response = await fetch(`${API_BASE}/chat`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: text, thread_id: sessionId })
+                body: JSON.stringify({ message: text, thread_id: THREAD_ID })
             });
             const data = await response.json();
-            appendMessage(data.response, 'assistant');
+            appendMessage(data.response, 'bot');
         } catch (error) {
-            appendMessage("Sorry, I encountered an error.", 'assistant');
-            console.error('Chat error:', error);
+            appendMessage('Error reaching the assistant.', 'bot');
         }
     }
 
-    function appendMessage(text, sender) {
+    function appendMessage(text, role) {
         const div = document.createElement('div');
-        div.className = `chat-message ${sender}`;
+        div.className = `message ${role}-message`;
         div.textContent = text;
         messages.appendChild(div);
         messages.scrollTop = messages.scrollHeight;
     }
-
-    send.addEventListener('click', sendMessage);
-    input.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') sendMessage();
-    });
 }
-
-// Initialize
-document.addEventListener('DOMContentLoaded', () => {
-    initChatbot();
-});

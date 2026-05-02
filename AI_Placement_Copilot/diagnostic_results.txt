@@ -1,0 +1,5 @@
+GROQ: 200: {"id":"chatcmpl-aa1f8835-4200-4dc1-b32c-5bb4d2c0ddb9","object":"chat.completion","created":1771769668,"model":"llama-3.3-70b-versatile","choices":[{"index":0,"message":{"role":"assistant","content":"I
+GEMINI: 404: {
+  "error": {
+    "code": 404,
+    "message": "models/gemini-1.5-flash is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models an
